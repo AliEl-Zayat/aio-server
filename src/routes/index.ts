@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { authRouter } from "./auth.js";
+import { usersRouter } from "./users.js";
+import { settingsRouter } from "./settings.js";
+import { organizationsRouter } from "./organizations.js";
+import { projectsRouter } from "./projects.js";
+
+export const apiRouter = Router();
+
+apiRouter.use("/auth", authRouter);
+apiRouter.use("/users", usersRouter);
+apiRouter.use("/settings", settingsRouter);
+apiRouter.use("/organizations", organizationsRouter);
+apiRouter.use("/projects", projectsRouter);
