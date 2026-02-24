@@ -6,6 +6,7 @@ import { organizationsRouter } from "./organizations.js";
 import { projectsRouter } from "./projects.js";
 import { companiesRouter } from "./companies.js";
 import { knowledgeRouter } from "./knowledge.js";
+import { emailTemplatesRouter } from "./email-templates.js";
 
 export const apiRouter = Router();
 
@@ -16,3 +17,4 @@ apiRouter.use("/organizations", organizationsRouter);
 apiRouter.use("/projects", projectsRouter);
 apiRouter.use("/companies", companiesRouter);
 apiRouter.use("/knowledge", knowledgeRouter);
+apiRouter.use("/email-templates", emailTemplatesRouter);
