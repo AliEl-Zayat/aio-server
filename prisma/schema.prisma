@@ -31,6 +31,7 @@ model User {
   companies             Company[]
   knowledgeTasks       KnowledgeTask[]
   emailTemplates       EmailTemplate[]
+  commandSnippets      CommandSnippet[]
 }
 
 model Organization {
@@ -43,6 +44,7 @@ model Organization {
   projects       Project[]
   knowledgeTasks KnowledgeTask[]
   emailTemplates EmailTemplate[]
+  commandSnippets CommandSnippet[]
 }
 
 model OrganizationMember {
@@ -69,6 +71,7 @@ model Project {
   organization   Organization?   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   knowledgeTasks KnowledgeTask[]
   emailTemplates EmailTemplate[]
+  commandSnippets CommandSnippet[]
 }
 
 model Company {
@@ -112,6 +115,26 @@ model EmailTemplate {
   user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project        Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+enum SnippetType {
+  COMMAND
+  TEXT
+}
+
+model CommandSnippet {
+  id             Int         @id @default(autoincrement())
+  name           String
+  content        String
+  type           SnippetType
+  userId         Int
+  organizationId Int?
+  projectId      Int?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?    @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
 enum ThemeMode {
