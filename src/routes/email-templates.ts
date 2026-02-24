@@ -58,8 +58,21 @@ async function canAccessEmailTemplate(
   return false;
 }
 
+/** Where clause shapes we pass to prisma.emailTemplate.findMany (avoids depending on Prisma client export structure). */
+type EmailTemplateListWhere =
+  | { userId: number; organizationId: null; projectId: null }
+  | { organizationId: number }
+  | { projectId: number }
+  | {
+      OR: Array<
+        | { userId: number; organizationId: null; projectId: null }
+        | { organizationId: { in: number[] } }
+        | { projectId: { in: number[] } }
+      >;
+    };
+
 type ListWhereResult =
-  | { ok: true; where: Parameters<typeof prisma.emailTemplate.findMany>[0]["where"] }
+  | { ok: true; where: EmailTemplateListWhere }
   | { ok: false; status: number; body: { error: string } };
 
 async function buildListWhere(
