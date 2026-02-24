@@ -7,6 +7,7 @@ import { projectsRouter } from "./projects.js";
 import { companiesRouter } from "./companies.js";
 import { knowledgeRouter } from "./knowledge.js";
 import { emailTemplatesRouter } from "./email-templates.js";
+import { commandSnippetsRouter } from "./command-snippets.js";
 
 export const apiRouter = Router();
 
@@ -18,3 +19,4 @@ apiRouter.use("/projects", projectsRouter);
 apiRouter.use("/companies", companiesRouter);
 apiRouter.use("/knowledge", knowledgeRouter);
 apiRouter.use("/email-templates", emailTemplatesRouter);
+apiRouter.use("/command-snippets", commandSnippetsRouter);
