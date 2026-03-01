@@ -12,9 +12,11 @@ export const companiesRouter = Router();
 
 companiesRouter.use(authMiddleware);
 
-function parseId(param: string | undefined): number | null {
+function parseId(param: string | string[] | undefined): number | null {
   if (param === undefined) return null;
-  const id = Number(param);
+  const s = Array.isArray(param) ? param[0] : param;
+  if (s === undefined) return null;
+  const id = Number(s);
   return Number.isInteger(id) && id >= 1 ? id : null;
 }
 
@@ -41,7 +43,7 @@ companiesRouter.post("/", async (req: Request, res: Response): Promise<void> => 
     res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
     return;
   }
-  const { name, slug } = parsed.data as CreateCompanyBody;
+  const { name, slug, logoUrl } = parsed.data as CreateCompanyBody;
 
   const existing = await prisma.company.findFirst({
     where: { userId: req.user.userId, slug },
@@ -52,7 +54,7 @@ companiesRouter.post("/", async (req: Request, res: Response): Promise<void> => 
   }
 
   const company = await prisma.company.create({
-    data: { name, slug, userId: req.user.userId },
+    data: { name, slug, logoUrl: logoUrl ?? null, userId: req.user.userId },
   });
   res.status(201).json(company);
 });
@@ -118,6 +120,7 @@ companiesRouter.patch("/:id", async (req: Request, res: Response): Promise<void>
     data: {
       ...(body.name !== undefined && { name: body.name }),
       ...(body.slug !== undefined && { slug: body.slug }),
+      ...(body.logoUrl !== undefined && { logoUrl: body.logoUrl ?? null }),
     },
   });
   res.status(200).json(updated);

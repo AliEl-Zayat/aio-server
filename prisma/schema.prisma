@@ -17,6 +17,13 @@ enum OrganizationRole {
   ADMIN
 }
 
+enum KnowledgeTaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  BLOCKED
+}
+
 model User {
   id                    Int                 @id @default(autoincrement())
   email                 String              @unique
@@ -30,21 +37,35 @@ model User {
   projects              Project[]
   companies             Company[]
   knowledgeTasks       KnowledgeTask[]
-  emailTemplates       EmailTemplate[]
-  commandSnippets      CommandSnippet[]
+  people               Person[]
+  emailTemplates        EmailTemplate[]
+  commandSnippets       CommandSnippet[]
+  secretKeys            SecretKey[]
+  secretAccounts        SecretAccount[]
+  musicTracks           MusicTrack[]
+  musicAlbums           MusicAlbum[]
+  financeSnapshot      FinanceSnapshot?
+  sideBudgetEntries     SideBudgetEntry[]
+  products              Product[]
+  stockMovements        StockMovement[]
+  invoices              Invoice[]
 }
 
 model Organization {
   id             Int             @id @default(autoincrement())
   name           String
   slug           String          @unique
+  logoUrl        String?         // logo image URL
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   members        OrganizationMember[]
   projects       Project[]
   knowledgeTasks KnowledgeTask[]
+  people         Person[]
   emailTemplates EmailTemplate[]
   commandSnippets CommandSnippet[]
+  secretKeys      SecretKey[]
+  secretAccounts  SecretAccount[]
 }
 
 model OrganizationMember {
@@ -60,36 +81,66 @@ model OrganizationMember {
 }
 
 model Project {
-  id             Int             @id @default(autoincrement())
-  name           String
-  slug           String
-  userId         Int
-  organizationId Int?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization   Organization?   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  knowledgeTasks KnowledgeTask[]
-  emailTemplates EmailTemplate[]
+  id              Int             @id @default(autoincrement())
+  name            String
+  slug            String
+  userId          Int
+  organizationId  Int?
+  logoUrl         String?         // logo image URL
+  previewImageUrl String?         // preview/cover image URL
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization?   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  knowledgeTasks  KnowledgeTask[]
+  people          Person[]
+  emailTemplates  EmailTemplate[]
   commandSnippets CommandSnippet[]
+  secretKeys      SecretKey[]
+  secretAccounts  SecretAccount[]
 }
 
 model Company {
   id        Int             @id @default(autoincrement())
   name      String
   slug      String
+  logoUrl   String?         // logo image URL
   userId    Int
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   tasks     KnowledgeTask[]
+  people    Person[]
   @@unique([userId, slug])
 }
 
 model KnowledgeTask {
+  id              Int                   @id @default(autoincrement())
+  title           String
+  body            String?
+  userId          Int
+  companyId       Int?
+  organizationId  Int?
+  projectId       Int?
+  status          KnowledgeTaskStatus   @default(TODO)
+  order           Int                  @default(0)
+  blockageReason  String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company        Company?      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Person {
   id             Int           @id @default(autoincrement())
-  title          String
-  body           String?
+  name           String
+  email          String?
+  phone          String?
+  address        String?       // for invoice client autofill
+  notes          String?
+  fcmToken       String?
   userId         Int
   companyId      Int?
   organizationId Int?
@@ -137,6 +188,208 @@ model CommandSnippet {
   project        Project?    @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
+enum SecretKeyKind {
+  API_KEY
+  ENCRYPTION_KEY
+}
+
+model SecretKey {
+  id              Int           @id @default(autoincrement())
+  name            String
+  kind            SecretKeyKind
+  encryptedValue  String        // ciphertext (IV + ciphertext + authTag encoded)
+  hint            String?
+  userId          Int
+  organizationId Int?
+  projectId       Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project         Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model SecretAccount {
+  id                Int           @id @default(autoincrement())
+  name              String
+  service           String?
+  loginUrl          String?
+  username          String
+  encryptedPassword String
+  userId            Int
+  organizationId    Int?
+  projectId         Int?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project           Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model MusicTrack {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  artist    String
+  album     String?
+  coverUrl  String?
+  links     Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MusicAlbum {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  title       String
+  artist      String?
+  coverUrl    String?
+  releaseYear Int?
+  links       Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FinanceSnapshot {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  savings        Decimal  @db.Decimal(18, 2) @default(0)
+  availableMoney Decimal  @db.Decimal(18, 2) @default(0)
+  funds          Decimal  @db.Decimal(18, 2) @default(0)
+  incomes        Decimal  @db.Decimal(18, 2) @default(0)
+  currency       String   @default("USD") // ISO 4217, 3 chars
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum SideBudgetEntryType {
+  INCOME
+  EXPENSE
+}
+
+model SideBudgetEntry {
+  id           Int                @id @default(autoincrement())
+  userId       Int
+  amount       Decimal            @db.Decimal(18, 2)
+  currency     String             @default("USD") // ISO 4217, 3 chars
+  date         DateTime
+  type         SideBudgetEntryType
+  description  String?
+  proofFileUrl String?
+  proofUrl     String?
+  proofNote    String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum StockMovementType {
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+
+model Product {
+  id                Int              @id @default(autoincrement())
+  userId            Int
+  name              String
+  sku               String?
+  description       String?
+  imageUrl          String?          // product photo URL
+  unit              String
+  unitPrice         Decimal?         @db.Decimal(18, 2) // default price per unit
+  densityGPerCm3   Decimal?         @db.Decimal(10, 4) // for Print Calculator material use
+  currency          String?
+  lowStockThreshold Int?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stockLevel        StockLevel?
+  stockMovements    StockMovement[]
+  invoiceLineItems  InvoiceLineItem[]
+  @@unique([userId, sku])
+}
+
+model StockLevel {
+  id        Int      @id @default(autoincrement())
+  productId Int      @unique
+  quantity  Decimal  @db.Decimal(18, 4) @default(0)
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model StockMovement {
+  id            Int               @id @default(autoincrement())
+  productId     Int
+  quantityDelta Decimal          @db.Decimal(18, 4)
+  type          StockMovementType
+  referenceType String?
+  referenceId   Int?
+  note          String?
+  createdAt     DateTime          @default(now())
+  userId        Int
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+}
+
+enum InvoiceDirection {
+  OUTGOING  // we sell to client; mark paid → deduct stock
+  INCOMING  // we buy from store/supplier; mark paid → add stock
+}
+
+model Invoice {
+  id              Int              @id @default(autoincrement())
+  userId          Int
+  direction       InvoiceDirection @default(OUTGOING)
+  clientName      String           // OUTGOING: our client; INCOMING: store/supplier name
+  clientEmail     String?
+  clientAddress   String?
+  status          InvoiceStatus    @default(DRAFT)
+  issueDate       DateTime?
+  dueDate         DateTime?
+  currency        String
+  notes           String?
+  discountAmount  Decimal          @db.Decimal(18, 2) @default(0) // per-invoice discount
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lineItems       InvoiceLineItem[]
+  payments        InvoicePayment[]
+}
+
+model InvoiceLineItem {
+  id            Int      @id @default(autoincrement())
+  invoiceId     Int
+  description   String
+  quantity      Decimal  @db.Decimal(18, 4)
+  unitPrice     Decimal  @db.Decimal(18, 2)
+  discountAmount Decimal @db.Decimal(18, 2) @default(0) // per-line discount
+  productId     Int?
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model InvoicePayment {
+  id        Int      @id @default(autoincrement())
+  invoiceId Int
+  amount    Decimal  @db.Decimal(18, 2)
+  paidAt    DateTime
+  note      String?
+  createdAt DateTime @default(now())
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
 enum ThemeMode {
   LIGHT
   DARK
@@ -165,16 +418,17 @@ enum SidebarCollapseMode {
 }
 
 model UserPreferences {
-  id                    Int                  @id @default(autoincrement())
-  userId                Int                  @unique
-  user                  User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  themePreset           String?               // e.g. "default"
-  fontFamily            String?              // e.g. "Inter"
-  themeMode             ThemeMode?           @default(SYSTEM)
-  pageLayout            PageLayout?          @default(CENTERED)
-  navbarBehavior        NavbarBehavior?      @default(STICKY)
-  sidebarStyle          SidebarStyle?        @default(INSET)
-  sidebarCollapseMode   SidebarCollapseMode?  @default(ICON)
-  createdAt             DateTime             @default(now())
-  updatedAt             DateTime             @updatedAt
+  id                      Int                  @id @default(autoincrement())
+  userId                  Int                  @unique
+  user                    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  themePreset             String?              // e.g. "default"
+  fontFamily              String?              // e.g. "Inter"
+  themeMode               ThemeMode?           @default(SYSTEM)
+  pageLayout              PageLayout?          @default(CENTERED)
+  navbarBehavior          NavbarBehavior?      @default(STICKY)
+  sidebarStyle            SidebarStyle?        @default(INSET)
+  sidebarCollapseMode     SidebarCollapseMode?  @default(ICON)
+  convertToLocaleCurrency Boolean?             @default(false) // when true, display amounts in locale currency at current rate
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
 }

@@ -8,6 +8,13 @@ import { companiesRouter } from "./companies.js";
 import { knowledgeRouter } from "./knowledge.js";
 import { emailTemplatesRouter } from "./email-templates.js";
 import { commandSnippetsRouter } from "./command-snippets.js";
+import { secretKeysRouter } from "./secret-keys.js";
+import { secretAccountsRouter } from "./secret-accounts.js";
+import { financeHelperRouter } from "./finance-helper.js";
+import { sideBudgetRouter } from "./side-budget.js";
+import { inventoryRouter } from "./inventory.js";
+import { invoicesRouter } from "./invoices.js";
+import { musicRouter } from "./music.js";
 
 export const apiRouter = Router();
 
@@ -20,3 +27,10 @@ apiRouter.use("/companies", companiesRouter);
 apiRouter.use("/knowledge", knowledgeRouter);
 apiRouter.use("/email-templates", emailTemplatesRouter);
 apiRouter.use("/command-snippets", commandSnippetsRouter);
+apiRouter.use("/secret-keys", secretKeysRouter);
+apiRouter.use("/secret-accounts", secretAccountsRouter);
+apiRouter.use("/finance-helper", financeHelperRouter);
+apiRouter.use("/side-budget", sideBudgetRouter);
+apiRouter.use("/inventory", inventoryRouter);
+apiRouter.use("/invoices", invoicesRouter);
+apiRouter.use("/music", musicRouter);

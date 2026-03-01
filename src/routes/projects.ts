@@ -11,9 +11,11 @@ function parseScope(value: string | undefined): Scope {
   return "all";
 }
 
-function parseId(param: string | undefined): number | null {
+function parseId(param: string | string[] | undefined): number | null {
   if (param === undefined) return null;
-  const id = Number(param);
+  const s = Array.isArray(param) ? param[0] : param;
+  if (s === undefined) return null;
+  const id = Number(s);
   return Number.isInteger(id) && id >= 1 ? id : null;
 }
 
@@ -140,6 +142,8 @@ projectsRouter.post("/", async (req: Request, res: Response): Promise<void> => {
       slug: body.slug,
       userId,
       organizationId,
+      logoUrl: body.logoUrl ?? null,
+      previewImageUrl: body.previewImageUrl ?? null,
     },
   });
   res.status(201).json(project);
@@ -214,6 +218,10 @@ projectsRouter.patch("/:id", async (req: Request, res: Response): Promise<void> 
     data: {
       ...(body.name !== undefined && { name: body.name }),
       ...(body.slug !== undefined && { slug: body.slug }),
+      ...(body.logoUrl !== undefined && { logoUrl: body.logoUrl ?? null }),
+      ...(body.previewImageUrl !== undefined && {
+        previewImageUrl: body.previewImageUrl ?? null,
+      }),
     },
   });
   res.status(200).json(updated);

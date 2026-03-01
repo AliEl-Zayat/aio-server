@@ -5,9 +5,11 @@ import { addMemberSchema, updateMemberRoleSchema } from "./organization-schema.j
 /** mergeParams: true so req.params.organizationId from parent mount is available */
 export const organizationMembersRouter = Router({ mergeParams: true });
 
-function parseId(param: string | undefined): number | null {
+function parseId(param: string | string[] | undefined): number | null {
   if (param === undefined) return null;
-  const id = Number(param);
+  const s = Array.isArray(param) ? param[0] : param;
+  if (s === undefined) return null;
+  const id = Number(s);
   return Number.isInteger(id) && id >= 1 ? id : null;
 }
 

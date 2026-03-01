@@ -7,6 +7,7 @@ export const createOrganizationSchema = z
   .object({
     name: z.string().min(1).max(200),
     slug: slugSchema,
+    logoUrl: z.string().max(2000).optional().nullable(),
   })
   .strict();
 
@@ -14,6 +15,7 @@ export const updateOrganizationSchema = z
   .object({
     name: z.string().min(1).max(200).optional(),
     slug: slugSchema.optional(),
+    logoUrl: z.string().max(2000).optional().nullable(),
   })
   .strict();
 

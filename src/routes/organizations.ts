@@ -43,7 +43,7 @@ organizationsRouter.post("/", async (req: Request, res: Response): Promise<void>
     res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
     return;
   }
-  const { name, slug } = parsed.data as CreateOrganizationBody;
+  const { name, slug, logoUrl } = parsed.data as CreateOrganizationBody;
 
   const existing = await prisma.organization.findUnique({ where: { slug } });
   if (existing) {
@@ -51,7 +51,9 @@ organizationsRouter.post("/", async (req: Request, res: Response): Promise<void>
     return;
   }
 
-  const org = await prisma.organization.create({ data: { name, slug } });
+  const org = await prisma.organization.create({
+    data: { name, slug, logoUrl: logoUrl ?? null },
+  });
   await prisma.organizationMember.create({
     data: {
       userId: req.user.userId,
@@ -62,9 +64,11 @@ organizationsRouter.post("/", async (req: Request, res: Response): Promise<void>
   res.status(201).json(org);
 });
 
-function parseId(param: string | undefined): number | null {
+function parseId(param: string | string[] | undefined): number | null {
   if (param === undefined) return null;
-  const id = Number(param);
+  const s = Array.isArray(param) ? param[0] : param;
+  if (s === undefined) return null;
+  const id = Number(s);
   return Number.isInteger(id) && id >= 1 ? id : null;
 }
 
@@ -137,6 +141,7 @@ organizationsRouter.patch("/:id", async (req: Request, res: Response): Promise<v
     data: {
       ...(body.name !== undefined && { name: body.name }),
       ...(body.slug !== undefined && { slug: body.slug }),
+      ...(body.logoUrl !== undefined && { logoUrl: body.logoUrl ?? null }),
     },
   });
   res.status(200).json(org);

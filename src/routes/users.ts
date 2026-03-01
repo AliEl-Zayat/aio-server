@@ -17,6 +17,7 @@ function toPreferencesJson(prefs: {
   navbarBehavior: string | null;
   sidebarStyle: string | null;
   sidebarCollapseMode: string | null;
+  convertToLocaleCurrency: boolean | null;
 }) {
   return {
     themePreset: prefs.themePreset ?? DEFAULT_PREFERENCES.themePreset,
@@ -27,6 +28,8 @@ function toPreferencesJson(prefs: {
     sidebarStyle: prefs.sidebarStyle ?? DEFAULT_PREFERENCES.sidebarStyle,
     sidebarCollapseMode:
       prefs.sidebarCollapseMode ?? DEFAULT_PREFERENCES.sidebarCollapseMode,
+    convertToLocaleCurrency:
+      prefs.convertToLocaleCurrency ?? DEFAULT_PREFERENCES.convertToLocaleCurrency,
   };
 }
 
@@ -91,6 +94,7 @@ usersRouter.patch(
         navbarBehavior: body.navbarBehavior ?? defaults.navbarBehavior,
         sidebarStyle: body.sidebarStyle ?? defaults.sidebarStyle,
         sidebarCollapseMode: body.sidebarCollapseMode ?? defaults.sidebarCollapseMode,
+        convertToLocaleCurrency: body.convertToLocaleCurrency ?? defaults.convertToLocaleCurrency,
       },
       update: {
         ...(body.themePreset !== undefined && { themePreset: body.themePreset }),
@@ -101,6 +105,9 @@ usersRouter.patch(
         ...(body.sidebarStyle !== undefined && { sidebarStyle: body.sidebarStyle }),
         ...(body.sidebarCollapseMode !== undefined && {
           sidebarCollapseMode: body.sidebarCollapseMode,
+        }),
+        ...(body.convertToLocaleCurrency !== undefined && {
+          convertToLocaleCurrency: body.convertToLocaleCurrency,
         }),
       },
     });

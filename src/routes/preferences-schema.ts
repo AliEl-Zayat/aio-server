@@ -15,6 +15,7 @@ export const patchPreferencesSchema = z
     navbarBehavior: navbarBehaviorSchema.optional(),
     sidebarStyle: sidebarStyleSchema.optional(),
     sidebarCollapseMode: sidebarCollapseModeSchema.optional(),
+    convertToLocaleCurrency: z.boolean().optional(),
   })
   .strict();
 
@@ -28,4 +29,5 @@ export const DEFAULT_PREFERENCES = {
   navbarBehavior: "STICKY" as const,
   sidebarStyle: "INSET" as const,
   sidebarCollapseMode: "ICON" as const,
+  convertToLocaleCurrency: false,
 };

@@ -1,13 +1,25 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import cors from "cors";
 import { apiRouter } from "./routes/index.js";
 
-const DEFAULT_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"];
+const DEFAULT_ORIGINS = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://192.168.1.5:3000",
+  "*",
+];
 
 function getAllowedOrigins(): string[] {
   const env = process.env.CORS_ORIGIN;
   if (!env?.trim()) return DEFAULT_ORIGINS;
-  return env.split(",").map((o) => o.trim()).filter(Boolean);
+  return env
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
 }
 
 export function createApp() {
